@@ -1,0 +1,910 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="EBOOK2EPUB">
+<title>Phoenix EBOOK2EPUB v3.6</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%2338bdf8'/%3E%3Ctext x='50%25' y='53%25' dominant-baseline='middle' text-anchor='middle' font-family='-apple-system,BlinkMacSystemFont,sans-serif' font-size='108' font-weight='800' fill='%230b1220'%3ED%3C/text%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%2338bdf8'/%3E%3Ctext x='50%25' y='53%25' dominant-baseline='middle' text-anchor='middle' font-family='-apple-system,BlinkMacSystemFont,sans-serif' font-size='108' font-weight='800' fill='%230b1220'%3ED%3C/text%3E%3C/svg%3E">
+<style>
+  :root {
+    --bg-main: #0b1220;
+    --bg-card: #111b2e;
+    --bg-input: #0e1627;
+    --border-color: #233354;
+    --border-dashed: #2f436b;
+    --accent-blue: #38bdf8;
+    --btn-dark-blue: #173a5e;
+    --btn-dark-blue-hover: #1e4b78;
+    --btn-text-blue: #38bdf8;
+    --text-primary: #f1f5f9;
+    --text-secondary: #94a3b8;
+    --text-muted: #64748b;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    background-color: var(--bg-main);
+    color: var(--text-primary);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    padding: 16px 14px 36px;
+  }
+
+  .container {
+    width: 100%;
+    max-width: 560px;
+    background-color: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 18px;
+    padding: 18px 16px 20px;
+    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+  }
+
+  .header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+
+  .logo-badge {
+    width: 40px;
+    height: 40px;
+    border-radius: 11px;
+    background-color: var(--accent-blue);
+    color: #0b1220;
+    font-weight: 800;
+    font-size: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    box-shadow: 0 4px 12px rgba(56, 189, 248, 0.35);
+  }
+
+  .header-text h1 {
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: 0.2px;
+    color: var(--text-primary);
+    line-height: 1.25;
+  }
+
+  .header-text p {
+    font-size: 12px;
+    color: var(--text-secondary);
+    margin-top: 2px;
+  }
+
+  .upload-box {
+    display: block;
+    border: 1.5px dashed var(--border-dashed);
+    background-color: var(--bg-input);
+    border-radius: 14px;
+    padding: 20px 14px;
+    text-align: center;
+    cursor: pointer;
+    transition: border-color 0.2s, background-color 0.2s;
+    margin-bottom: 16px;
+  }
+
+  .upload-box:hover, .upload-box.dragover {
+    border-color: var(--accent-blue);
+    background-color: rgba(56, 189, 248, 0.08);
+  }
+
+  .upload-title {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    color: var(--text-primary);
+    text-transform: uppercase;
+  }
+
+  .upload-icon {
+    color: #fbbf24;
+    font-size: 15px;
+  }
+
+  .file-info {
+    margin-top: 10px;
+    font-size: 12px;
+    color: var(--text-secondary);
+    line-height: 1.45;
+    word-break: break-word;
+  }
+
+  .file-info strong {
+    color: var(--accent-blue);
+    font-weight: 600;
+  }
+
+  .form-group {
+    margin-bottom: 13px;
+  }
+
+  .form-group label {
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    margin-bottom: 6px;
+  }
+
+  .form-control {
+    width: 100%;
+    background-color: var(--bg-input);
+    border: 1px solid var(--border-color);
+    border-radius: 11px;
+    padding: 11px 13px;
+    font-size: 14px;
+    color: var(--text-primary);
+    outline: none;
+    transition: border-color 0.2s;
+    appearance: none;
+    -webkit-appearance: none;
+  }
+
+  .form-control::placeholder {
+    color: var(--text-muted);
+  }
+
+  .form-control:focus {
+    border-color: var(--accent-blue);
+  }
+
+  .select-wrapper {
+    position: relative;
+  }
+
+  .select-wrapper::after {
+    content: "▾";
+    position: absolute;
+    right: 13px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--text-secondary);
+    pointer-events: none;
+    font-size: 13px;
+  }
+
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 13px;
+  }
+
+  .grid-2 .form-group {
+    margin-bottom: 0;
+  }
+
+  .btn-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-top: 16px;
+    margin-bottom: 16px;
+  }
+
+  .btn {
+    border: 1px solid transparent;
+    border-radius: 11px;
+    padding: 12px 10px;
+    font-size: 12.5px;
+    font-weight: 700;
+    letter-spacing: 0.4px;
+    text-transform: uppercase;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    transition: all 0.2s;
+  }
+
+  .btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  .btn-analyze {
+    background-color: var(--btn-dark-blue);
+    border-color: #235385;
+    color: var(--btn-text-blue);
+  }
+
+  .btn-analyze:hover:not(:disabled) {
+    background-color: var(--btn-dark-blue-hover);
+  }
+
+  .btn-convert {
+    background-color: var(--accent-blue);
+    color: #0b1220;
+    box-shadow: 0 4px 14px rgba(56, 189, 248, 0.3);
+  }
+
+  .btn-convert:hover:not(:disabled) {
+    background-color: #7dd3fc;
+  }
+
+  .status-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+    font-size: 12px;
+  }
+
+  .status-label {
+    font-weight: 600;
+    color: var(--text-secondary);
+  }
+
+  .status-text {
+    color: var(--text-primary);
+    font-weight: 500;
+    text-align: right;
+  }
+
+  .progress-track {
+    width: 100%;
+    height: 7px;
+    background-color: var(--bg-input);
+    border-radius: 999px;
+    overflow: hidden;
+    border: 1px solid var(--border-color);
+    margin-bottom: 12px;
+  }
+
+  .progress-bar {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #0284c7, var(--accent-blue));
+    border-radius: 999px;
+    transition: width 0.25s ease;
+  }
+
+  .preview-box {
+    background-color: var(--bg-input);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    padding: 13px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 12px;
+    line-height: 1.55;
+    color: #cbd5e1;
+    min-height: 110px;
+    max-height: 220px;
+    overflow-y: auto;
+    white-space: pre-wrap;
+    word-break: break-word;
+    margin-bottom: 12px;
+  }
+
+  .download-banner {
+    display: none;
+    background-color: rgba(56, 189, 248, 0.12);
+    border: 1px solid var(--accent-blue);
+    border-radius: 11px;
+    padding: 11px 13px;
+    margin-bottom: 12px;
+    text-align: center;
+  }
+
+  .download-banner a {
+    color: var(--accent-blue);
+    font-weight: 700;
+    font-size: 13px;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .footer-note {
+    background-color: rgba(14, 22, 39, 0.8);
+    border: 1px solid #1e2d4a;
+    border-radius: 11px;
+    padding: 11px 12px;
+    font-size: 11.5px;
+    line-height: 1.5;
+    color: var(--text-secondary);
+  }
+
+  .footer-note strong {
+    color: var(--text-primary);
+  }
+
+  #fileInput {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+    overflow: hidden;
+    z-index: -1;
+  }
+</style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <div class="logo-badge">D</div>
+      <div class="header-text">
+        <h1>Phoenix EBOOK2EPUB</h1>
+        <p>PDF &amp; DJVU digital/scan &rarr; EPUB reflowable</p>
+      </div>
+    </div>
+
+    <label class="upload-box" id="dropZone" for="fileInput">
+      <input type="file" id="fileInput" accept=".pdf,.djvu,.djv,application/pdf,image/vnd.djvu,image/x-djvu">
+      <div class="upload-title">
+        <span class="upload-icon">&#128193;</span>
+        <span>PILIH FILE PDF / DJVU</span>
+      </div>
+      <div class="file-info" id="fileInfo">
+        Belum ada file dipilih. Mendukung format <strong>.pdf</strong>, <strong>.djvu</strong>, dan <strong>.djv</strong>.
+      </div>
+    </label>
+
+    <div class="form-group">
+      <label for="bookTitle">Judul</label>
+      <input type="text" id="bookTitle" class="form-control" placeholder="Judul buku otomatis dari nama file">
+    </div>
+
+    <div class="form-group">
+      <label for="bookAuthor">Penulis</label>
+      <input type="text" id="bookAuthor" class="form-control" placeholder="Opsional">
+    </div>
+
+    <div class="form-group">
+      <label for="ocrLang">Bahasa OCR</label>
+      <div class="select-wrapper">
+        <select id="ocrLang" class="form-control">
+          <option value="ind" selected>Indonesia</option>
+          <option value="eng">English</option>
+          <option value="ind+eng">Indonesia + English</option>
+          <option value="ara">Arabic (Arab)</option>
+          <option value="jpn">Japanese (Jepang)</option>
+          <option value="chi_sim">Chinese Simplified</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="form-group">
+        <label for="epubFontSize">Ukuran Huruf EPUB</label>
+        <div class="select-wrapper">
+          <select id="epubFontSize" class="form-control">
+            <option value="0.95em">Kecil (0.95em)</option>
+            <option value="1.05em" selected>Normal (1.05em)</option>
+            <option value="1.20em">Besar (1.20em)</option>
+            <option value="1.35em">Sangat Besar (1.35em)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="epubLineHeight">Spasi Baris EPUB</label>
+        <div class="select-wrapper">
+          <select id="epubLineHeight" class="form-control">
+            <option value="1.45">Rapat (1.45)</option>
+            <option value="1.65" selected>Normal (1.65)</option>
+            <option value="1.85">Lega (1.85)</option>
+            <option value="2.10">Sangat Lega (2.10)</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div class="btn-row">
+      <button type="button" class="btn btn-analyze" id="btnAnalyze" disabled>
+        <span>&#128269;</span> ANALYZE
+      </button>
+      <button type="button" class="btn btn-convert" id="btnConvert" disabled>
+        <span>&#128218;</span> CONVERT EPUB
+      </button>
+    </div>
+
+    <div class="status-header">
+      <span class="status-label">Status</span>
+      <span class="status-text" id="statusText">Menunggu file PDF atau DJVU...</span>
+    </div>
+
+    <div class="progress-track">
+      <div class="progress-bar" id="progressBar"></div>
+    </div>
+
+    <div class="preview-box" id="previewBox">Preview teks akan muncul di sini.</div>
+
+    <div class="download-banner" id="downloadBanner">
+      <a id="downloadLink" href="#" download="ebook.epub">&#11015; Unduh File EPUB Sekarang</a>
+    </div>
+
+    <div class="footer-note">
+      <strong>v3.6 AUTO-SYNC &amp; DUAL-ENGINE:</strong> Nama judul dan file EPUB otomatis mengikuti file terbaru yang dipilih (tidak tertinggal dari file sebelumnya), dengan mesin DJVU (<code>djvujs-dist</code> + cadangan) dan PDF Fast OCR lokal.
+    </div>
+  </div>
+
+  <script>
+    let selectedFile = null;
+    let fileBuffer = null;
+    let fileType = null;
+    let currentObjectUrl = null;
+    let pdfjsReady = false;
+    let jszipReady = false;
+    let djvuReady = false;
+    let tesseractReady = false;
+
+    const dropZone = document.getElementById("dropZone");
+    const fileInput = document.getElementById("fileInput");
+    const fileInfo = document.getElementById("fileInfo");
+    const bookTitleInput = document.getElementById("bookTitle");
+    const bookAuthorInput = document.getElementById("bookAuthor");
+    const ocrLangSelect = document.getElementById("ocrLang");
+    const epubFontSizeSelect = document.getElementById("epubFontSize");
+    const epubLineHeightSelect = document.getElementById("epubLineHeight");
+    const btnAnalyze = document.getElementById("btnAnalyze");
+    const btnConvert = document.getElementById("btnConvert");
+    const statusText = document.getElementById("statusText");
+    const progressBar = document.getElementById("progressBar");
+    const previewBox = document.getElementById("previewBox");
+    const downloadBanner = document.getElementById("downloadBanner");
+    const downloadLink = document.getElementById("downloadLink");
+
+    function loadScript(urls) {
+      return new Promise((resolve, reject) => {
+        let idx = 0;
+        function tryNext() {
+          if (idx >= urls.length) {
+            reject(new Error("Gagal memuat pustaka dari server CDN: " + urls[0]));
+            return;
+          }
+          const url = urls[idx++];
+          const existing = document.querySelector(`script[src="${url}"]`);
+          if (existing && existing.dataset.loaded === "true") {
+            resolve();
+            return;
+          }
+          const s = document.createElement("script");
+          s.src = url;
+          s.async = true;
+          s.onload = () => {
+            s.dataset.loaded = "true";
+            resolve();
+          };
+          s.onerror = () => {
+            s.remove();
+            tryNext();
+          };
+          document.head.appendChild(s);
+        }
+        tryNext();
+      });
+    }
+
+    async function ensurePdfJs() {
+      if (pdfjsReady && window.pdfjsLib) return;
+      await loadScript([
+        "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js",
+        "https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js"
+      ]);
+      window.pdfjsLib.GlobalWorkerOptions.workerSrc =
+        "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+      pdfjsReady = true;
+    }
+
+    async function ensureJsZip() {
+      if (jszipReady && window.JSZip) return;
+      await loadScript([
+        "https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js",
+        "https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"
+      ]);
+      jszipReady = true;
+    }
+
+    async function ensureDjvuJs() {
+      if (djvuReady && window.DjVu && window.DjVu.Document) return;
+      await loadScript([
+        "https://cdn.jsdelivr.net/npm/djvujs-dist@0.5.4/djvu.js",
+        "https://unpkg.com/djvujs-dist@0.5.4/djvu.js",
+        "https://djvu.js.org/assets/djvu.js"
+      ]);
+      if (!window.DjVu || !window.DjVu.Document) {
+        throw new Error("Mesin DjVu.Document tidak tersedia di browser ini.");
+      }
+      djvuReady = true;
+    }
+
+    async function ensureTesseract() {
+      if (tesseractReady && window.Tesseract) return;
+      await loadScript([
+        "https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js",
+        "https://unpkg.com/tesseract.js@5/dist/tesseract.min.js"
+      ]);
+      tesseractReady = true;
+    }
+
+    function setProgress(pct, msg) {
+      progressBar.style.width = `${Math.min(100, Math.max(0, pct))}%`;
+      if (msg) statusText.textContent = msg;
+    }
+
+    function cleanTitleFromFilename(name) {
+      return name
+        .replace(/\.(pdf|djvu|djv)$/i, "")
+        .replace(/[_]+/g, " ")
+        .replace(/\s+/g, " ")
+        .trim();
+    }
+
+    function escapeXml(str) {
+      return str
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&apos;");
+    }
+
+    function formatSize(bytes) {
+      if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + " KB";
+      return (bytes / (1024 * 1024)).toFixed(2) + " MB";
+    }
+
+    function resetPreviousDownload() {
+      if (currentObjectUrl) {
+        URL.revokeObjectURL(currentObjectUrl);
+        currentObjectUrl = null;
+      }
+      downloadLink.href = "#";
+      downloadLink.removeAttribute("download");
+      downloadBanner.style.display = "none";
+    }
+
+    async function handleFileSelection(file) {
+      if (!file) return;
+      const lower = file.name.toLowerCase();
+      if (!lower.endsWith(".pdf") && !lower.endsWith(".djvu") && !lower.endsWith(".djv")) {
+        statusText.textContent = "Format tidak didukung. Pilih file .pdf atau .djvu.";
+        return;
+      }
+
+      resetPreviousDownload();
+      selectedFile = file;
+      fileType = lower.endsWith(".pdf") ? "pdf" : "djvu";
+      fileBuffer = await file.arrayBuffer();
+
+      const freshTitle = cleanTitleFromFilename(file.name);
+      fileInfo.innerHTML = `Terpilih: <strong>${escapeXml(file.name)}</strong> (${fileType.toUpperCase()}, ${formatSize(file.size)})`;
+      bookTitleInput.value = freshTitle;
+      bookAuthorInput.value = "";
+      btnAnalyze.disabled = false;
+      btnConvert.disabled = false;
+      setProgress(0, `${fileType.toUpperCase()} siap diproses.`);
+      previewBox.textContent = `File aktif: ${file.name}
+Klik ANALYZE untuk cek teks atau langsung CONVERT EPUB.`;
+    }
+
+    dropZone.addEventListener("click", () => {
+      fileInput.value = "";
+    });
+
+    dropZone.addEventListener("dragover", (e) => {
+      e.preventDefault();
+      dropZone.classList.add("dragover");
+    });
+    dropZone.addEventListener("dragleave", () => dropZone.classList.remove("dragover"));
+    dropZone.addEventListener("drop", (e) => {
+      e.preventDefault();
+      dropZone.classList.remove("dragover");
+      if (e.dataTransfer.files && e.dataTransfer.files[0]) {
+        handleFileSelection(e.dataTransfer.files[0]);
+      }
+    });
+    fileInput.addEventListener("change", (e) => {
+      if (e.target.files && e.target.files[0]) {
+        handleFileSelection(e.target.files[0]);
+      }
+    });
+
+    async function ocrCanvas(canvas, lang) {
+      await ensureTesseract();
+      const result = await window.Tesseract.recognize(canvas, lang);
+      return (result && result.data && result.data.text) ? result.data.text.trim() : "";
+    }
+
+    async function extractPdfPages(maxPages = null, isPreview = false) {
+      await ensurePdfJs();
+      const loadingTask = window.pdfjsLib.getDocument({ data: fileBuffer.slice(0) });
+      const pdf = await loadingTask.promise;
+      const total = pdf.numPages;
+      const limit = maxPages ? Math.min(total, maxPages) : total;
+      const pagesText = [];
+      let ocrUsed = 0;
+
+      for (let i = 1; i <= limit; i++) {
+        setProgress(Math.round((i / limit) * 85), `${isPreview ? "Analisis" : "Memproses"} PDF hal. ${i}/${limit}...`);
+        const page = await pdf.getPage(i);
+        const content = await page.getTextContent();
+        let text = content.items.map((item) => item.str).join(" ").replace(/\s+/g, " ").trim();
+
+        if (text.length < 25) {
+          setProgress(Math.round((i / limit) * 85), `OCR PDF hal. ${i}/${limit}...`);
+          const viewport = page.getViewport({ scale: 1.7 });
+          const canvas = document.createElement("canvas");
+          canvas.width = viewport.width;
+          canvas.height = viewport.height;
+          const ctx = canvas.getContext("2d");
+          await page.render({ canvasContext: ctx, viewport }).promise;
+          const ocrText = await ocrCanvas(canvas, ocrLangSelect.value);
+          if (ocrText.length > text.length) {
+            text = ocrText;
+            ocrUsed++;
+          }
+        }
+        pagesText.push(text || `[Halaman ${i} kosong / gambar tanpa teks]`);
+      }
+
+      return { total, pagesText, ocrUsed };
+    }
+
+    async function extractDjvuPages(maxPages = null, isPreview = false) {
+      setProgress(5, "Memuat mesin DJVU...");
+      await ensureDjvuJs();
+      const doc = new window.DjVu.Document(fileBuffer.slice(0));
+      const total = doc.pages.length;
+      const limit = maxPages ? Math.min(total, maxPages) : total;
+      const pagesText = [];
+      let ocrUsed = 0;
+
+      for (let i = 0; i < limit; i++) {
+        const pageNum = i + 1;
+        setProgress(Math.round((pageNum / limit) * 85), `${isPreview ? "Analisis" : "Memproses"} DJVU hal. ${pageNum}/${limit}...`);
+        const page = doc.pages[i];
+        let text = "";
+        try {
+          if (typeof page.getText === "function") {
+            text = (await page.getText()) || "";
+          }
+        } catch (err) {
+          text = "";
+        }
+        text = text.replace(/\s+/g, " ").trim();
+
+        if (text.length < 25) {
+          setProgress(Math.round((pageNum / limit) * 85), `OCR DJVU hal. ${pageNum}/${limit}...`);
+          try {
+            const imgData = page.getImageData();
+            if (imgData) {
+              const canvas = document.createElement("canvas");
+              canvas.width = imgData.width;
+              canvas.height = imgData.height;
+              const ctx = canvas.getContext("2d");
+              ctx.putImageData(imgData, 0, 0);
+              const ocrText = await ocrCanvas(canvas, ocrLangSelect.value);
+              if (ocrText.length > text.length) {
+                text = ocrText;
+                ocrUsed++;
+              }
+            }
+          } catch (renderErr) {
+          }
+        }
+        pagesText.push(text || `[Halaman ${pageNum} kosong / gambar tanpa teks]`);
+      }
+
+      return { total, pagesText, ocrUsed };
+    }
+
+    btnAnalyze.addEventListener("click", async () => {
+      if (!selectedFile) return;
+      btnAnalyze.disabled = true;
+      btnConvert.disabled = true;
+      resetPreviousDownload();
+
+      try {
+        const res = fileType === "pdf"
+          ? await extractPdfPages(3, true)
+          : await extractDjvuPages(3, true);
+
+        setProgress(100, `Analisis selesai (${res.total} hal).`);
+        const sample = res.pagesText
+          .map((t, idx) => `--- Halaman ${idx + 1} ---
+${t.slice(0, 600)}${t.length > 600 ? "..." : ""}`)
+          .join("
+
+");
+        previewBox.textContent = `File: ${selectedFile.name}
+Format: ${fileType.toUpperCase()} | Total Halaman: ${res.total}
+
+${sample}`;
+      } catch (err) {
+        setProgress(0, "Gagal analisis.");
+        previewBox.textContent = `Error analisis: ${err.message || err}`;
+      } finally {
+        btnAnalyze.disabled = false;
+        btnConvert.disabled = false;
+      }
+    });
+
+    async function buildEpubBlob(title, author, lang, pagesText, fontSize, lineHeight) {
+      await ensureJsZip();
+      const zip = new window.JSZip();
+      const bookId = "urn:uuid:" + Date.now();
+      const safeTitle = escapeXml(title || "Ebook Konversi");
+      const safeAuthor = escapeXml(author || "Phoenix EBOOK2EPUB");
+      const safeLang = escapeXml(lang === "ara" ? "ar" : lang === "jpn" ? "ja" : lang === "chi_sim" ? "zh" : lang.startsWith("eng") ? "en" : "id");
+
+      zip.file("mimetype", "application/epub+zip", { compression: "STORE" });
+
+      zip.folder("META-INF").file("container.xml", `<?xml version="1.0" encoding="UTF-8"?>
+<container version="1.0" xmlns="urn:oasis:names:tc:opendocument:xmlns:container">
+  <rootfiles>
+    <rootfile full-path="OEBPS/content.opf" media-type="application/oebps-package+xml"/>
+  </rootfiles>
+</container>`);
+
+      const oebps = zip.folder("OEBPS");
+      oebps.file("style.css", `body {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: ${fontSize};
+  line-height: ${lineHeight};
+  margin: 5%;
+  text-align: justify;
+}
+h2 {
+  font-size: 1.15em;
+  margin-top: 1.4em;
+  margin-bottom: 0.6em;
+  border-bottom: 1px solid #ccc;
+  padding-bottom: 4px;
+}
+p {
+  margin-bottom: 0.85em;
+  text-indent: 1.2em;
+}`);
+
+      let manifestItems = `    <item id="ncx" href="toc.ncx" media-type="application/x-dtbncx+xml"/>
+    <item id="css" href="style.css" media-type="text/css"/>
+`;
+      let spineItems = "";
+      let navPoints = "";
+
+      pagesText.forEach((rawText, idx) => {
+        const num = idx + 1;
+        const filename = `page_${String(num).padStart(4, "0")}.xhtml`;
+        const paragraphs = rawText
+          .split(/
++/)
+          .map((p) => p.trim())
+          .filter(Boolean)
+          .map((p) => `  <p>${escapeXml(p)}</p>`)
+          .join("
+");
+
+        const xhtml = `<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.1//EN" "http://www.w3.org/TR/xhtml11/DTD/xhtml11.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="${safeLang}">
+<head>
+  <title>${safeTitle} - Halaman ${num}</title>
+  <link rel="stylesheet" type="text/css" href="style.css"/>
+</head>
+<body>
+  <h2>Halaman ${num}</h2>
+${paragraphs || "  <p></p>"}
+</body>
+</html>`;
+
+        oebps.file(filename, xhtml);
+        manifestItems += `    <item id="p${num}" href="${filename}" media-type="application/xhtml+xml"/>
+`;
+        spineItems += `    <itemref idref="p${num}"/>
+`;
+
+        if (num === 1 || num % 10 === 0) {
+          navPoints += `    <navPoint id="navPoint-${num}" playOrder="${num}">
+      <navLabel><text>Halaman ${num}</text></navLabel>
+      <content src="${filename}"/>
+    </navPoint>
+`;
+        }
+      });
+
+      oebps.file("content.opf", `<?xml version="1.0" encoding="UTF-8"?>
+<package xmlns="http://www.idpf.org/2007/opf" unique-identifier="BookId" version="2.0">
+  <metadata xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:opf="http://www.idpf.org/2007/opf">
+    <dc:title>${safeTitle}</dc:title>
+    <dc:creator opf:role="aut">${safeAuthor}</dc:creator>
+    <dc:language>${safeLang}</dc:language>
+    <dc:identifier id="BookId">${bookId}</dc:identifier>
+  </metadata>
+  <manifest>
+${manifestItems}  </manifest>
+  <spine toc="ncx">
+${spineItems}  </spine>
+</package>`);
+
+      oebps.file("toc.ncx", `<?xml version="1.0" encoding="UTF-8"?>
+<ncx xmlns="http://www.daisy.org/z3986/2005/ncx/" version="2005-1">
+  <head>
+    <meta name="dtb:uid" content="${bookId}"/>
+    <meta name="dtb:depth" content="1"/>
+    <meta name="dtb:totalPageCount" content="${pagesText.length}"/>
+    <meta name="dtb:maxPageNumber" content="${pagesText.length}"/>
+  </head>
+  <docTitle><text>${safeTitle}</text></docTitle>
+  <navMap>
+${navPoints}  </navMap>
+</ncx>`);
+
+      return await zip.generateAsync({
+        type: "blob",
+        mimeType: "application/epub+zip",
+        compression: "DEFLATE"
+      });
+    }
+
+    btnConvert.addEventListener("click", async () => {
+      if (!selectedFile) return;
+      btnAnalyze.disabled = true;
+      btnConvert.disabled = true;
+      resetPreviousDownload();
+
+      try {
+        const res = fileType === "pdf"
+          ? await extractPdfPages(null, false)
+          : await extractDjvuPages(null, false);
+
+        setProgress(92, "Menyusun paket EPUB...");
+        const currentFileTitle = cleanTitleFromFilename(selectedFile.name);
+        const title = bookTitleInput.value.trim() || currentFileTitle;
+        const author = bookAuthorInput.value.trim();
+        const fontSize = epubFontSizeSelect.value;
+        const lineHeight = epubLineHeightSelect.value;
+        const epubBlob = await buildEpubBlob(title, author, ocrLangSelect.value, res.pagesText, fontSize, lineHeight);
+
+        const baseSlug = title.replace(/[^a-zA-Z0-9À-ɏ\s_-]/g, "").trim().replace(/\s+/g, "_");
+        const outFilename = (baseSlug || "converted") + ".epub";
+        currentObjectUrl = URL.createObjectURL(epubBlob);
+
+        downloadLink.href = currentObjectUrl;
+        downloadLink.download = outFilename;
+        downloadLink.innerHTML = `&#11015; Unduh ${escapeXml(outFilename)}`;
+        downloadBanner.style.display = "block";
+
+        setProgress(100, "Selesai! EPUB siap diunduh.");
+        previewBox.textContent = `Berhasil dikonversi: ${outFilename} (${res.total} halaman)
+Font: ${fontSize} | Spasi Baris: ${lineHeight}
+
+--- Halaman 1 ---
+${res.pagesText[0].slice(0, 700)}`;
+
+        downloadLink.click();
+      } catch (err) {
+        setProgress(0, "Konversi gagal.");
+        previewBox.textContent = `Error konversi: ${err.message || err}`;
+      } finally {
+        btnAnalyze.disabled = false;
+        btnConvert.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>
